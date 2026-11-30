@@ -4,6 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from . import __version__
 from .finding import Finding, Unparseable
 from .keywords import DEFAULT_KEYWORDS
 from .scanners import bash, cron, github_actions, systemd
@@ -55,6 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
             "que registran un error pero terminan en éxito de todas formas."
         ),
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("path", nargs="?", default=".", help="Fichero o directorio a analizar")
     parser.add_argument(
         "--keyword",
