@@ -1,5 +1,9 @@
 # quietfail
 
+[![CI](https://github.com/jl-segurayuste/quietfail/actions/workflows/ci.yml/badge.svg)](https://github.com/jl-segurayuste/quietfail/actions/workflows/ci.yml)
+[![Python 3.11–3.15](https://img.shields.io/badge/python-3.11%20%E2%80%93%203.15-blue.svg)](https://github.com/jl-segurayuste/quietfail/blob/main/pyproject.toml)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green.svg)](https://github.com/jl-segurayuste/quietfail/blob/main/LICENSE)
+
 Encuentra scripts, unidades systemd, crontabs y workflows de GitHub Actions
 que **registran un error pero terminan en éxito de todas formas**.
 
@@ -19,14 +23,16 @@ un exit code que no sea 0.
 
 ## Así se ve
 
-![Salida de quietfail sobre un proyecto de ejemplo](docs/img/demo.svg)
+![Salida de quietfail sobre un proyecto de ejemplo](https://raw.githubusercontent.com/jl-segurayuste/quietfail/main/docs/img/demo.svg)
 
 <sub>Ejecución real sobre un script de backup, una unidad systemd, un crontab y un workflow de CI que esconden sus fallos (todos los datos son ficticios).</sub>
 
 ## Instalación
 
+Todavía no está publicado en PyPI, así que se instala directamente desde GitHub:
+
 ```bash
-pip install quietfail
+pip install git+https://github.com/jl-segurayuste/quietfail.git
 ```
 
 ## Uso

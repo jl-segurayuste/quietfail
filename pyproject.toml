@@ -1,9 +1,27 @@
 [project]
-name = "quietfail"
+name = "quietfail-sh"
 version = "0.2.4"
 description = "Encuentra scripts, unidades systemd, crontabs y workflows de CI que registran un error pero igualmente terminan en éxito (exit 0)."
 readme = "README.md"
 license = "MIT"
+authors = [{ name = "José Luis Segura Yuste" }]
+keywords = ["bash", "ci", "static-analysis", "sysadmin", "systemd"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Natural Language :: Spanish",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: System :: Systems Administration",
+]
 requires-python = ">=3.11"
 dependencies = [
     "tree-sitter>=0.23",
@@ -16,6 +34,12 @@ dev = [
     "pytest>=7.4",
     "ruff==0.17.6",
 ]
+
+[project.urls]
+Homepage = "https://github.com/jl-segurayuste/quietfail"
+Source = "https://github.com/jl-segurayuste/quietfail"
+Issues = "https://github.com/jl-segurayuste/quietfail/issues"
+Changelog = "https://github.com/jl-segurayuste/quietfail/releases"
 
 [project.scripts]
 quietfail = "quietfail.cli:main"
