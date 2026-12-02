@@ -28,7 +28,7 @@ jobs:
       - name: Lint (ruff)
         run: ruff check .
       - name: Tests (pytest)
-        run: pytest -q
+        run: pytest -q --cov
 
   dogfood:
     runs-on: ubuntu-latest
