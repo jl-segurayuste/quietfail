@@ -64,7 +64,8 @@ def scan_file(path: Path) -> list[Finding]:
                 job_text_after[step_id] = remaining_yaml
 
             run = step.get("run")
-            match = _SWALLOW_RE.search(run.strip()) if isinstance(run, str) else None
+            run = run if isinstance(run, str) else ""
+            match = _SWALLOW_RE.search(run.strip())
             if match:
                 # La línea que silencia (no la última del bloque, que antes era la que se señalaba)
                 bad = run.strip()[: match.end()].splitlines()[-1].strip()

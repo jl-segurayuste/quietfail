@@ -35,7 +35,7 @@ _NOT_STATEMENTS = {"comment"}
 
 
 def _text(node: Node) -> str:
-    return node.text.decode("utf-8", errors="replace")
+    return (node.text or b"").decode("utf-8", errors="replace")
 
 
 def _unquote(text: str) -> str:
