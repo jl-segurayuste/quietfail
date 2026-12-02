@@ -1,5 +1,6 @@
 # quietfail
 
+[![PyPI](https://img.shields.io/pypi/v/quietfail-sh.svg)](https://pypi.org/project/quietfail-sh/)
 [![CI](https://github.com/jl-segurayuste/quietfail/actions/workflows/ci.yml/badge.svg)](https://github.com/jl-segurayuste/quietfail/actions/workflows/ci.yml)
 [![Python 3.11–3.15](https://img.shields.io/badge/python-3.11%20%E2%80%93%203.15-blue.svg)](https://github.com/jl-segurayuste/quietfail/blob/main/pyproject.toml)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green.svg)](https://github.com/jl-segurayuste/quietfail/blob/main/LICENSE)
@@ -29,11 +30,14 @@ un exit code que no sea 0.
 
 ## Instalación
 
-Todavía no está publicado en PyPI, así que se instala directamente desde GitHub:
-
 ```bash
-pip install git+https://github.com/jl-segurayuste/quietfail.git
+pipx install quietfail-sh    # recomendado para herramientas de línea de comandos
+# o bien
+pip install quietfail-sh
 ```
+
+El paquete se llama `quietfail-sh` porque el nombre `quietfail` ya estaba ocupado en PyPI;
+el comando sigue siendo `quietfail`.
 
 ## Uso
 
