@@ -42,7 +42,7 @@ dev = [
 Homepage = "https://github.com/jl-segurayuste/quietfail"
 Source = "https://github.com/jl-segurayuste/quietfail"
 Issues = "https://github.com/jl-segurayuste/quietfail/issues"
-Changelog = "https://github.com/jl-segurayuste/quietfail/releases"
+Changelog = "https://github.com/jl-segurayuste/quietfail/blob/main/CHANGELOG.md"
 
 [project.scripts]
 quietfail = "quietfail.cli:main"
