@@ -7,6 +7,8 @@ release en GitHub; desde la 0.2.5, también su paquete en PyPI. Las versiones an
 
 ## [Sin publicar]
 
+## [0.2.7] — 2026-12-11
+
 ### Cambiado
 - Bash: menos falsos positivos, sin dejar de ver los fallos reales. Ya no se marca un error
   que se apunta en una variable de estado para salir con error al final
@@ -92,7 +94,8 @@ release en GitHub; desde la 0.2.5, también su paquete en PyPI. Las versiones an
   Actions que registran un error pero terminan con éxito. Análisis estático, sin historial de
   ejecuciones ni servicios externos.
 
-[Sin publicar]: https://github.com/jl-segurayuste/quietfail/compare/v0.2.6...HEAD
+[Sin publicar]: https://github.com/jl-segurayuste/quietfail/compare/v0.2.7...HEAD
+[0.2.7]: https://github.com/jl-segurayuste/quietfail/releases/tag/v0.2.7
 [0.2.6]: https://github.com/jl-segurayuste/quietfail/releases/tag/v0.2.6
 [0.2.5]: https://github.com/jl-segurayuste/quietfail/releases/tag/v0.2.5
 [0.2.4]: https://github.com/jl-segurayuste/quietfail/releases/tag/v0.2.4

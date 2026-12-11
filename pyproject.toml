@@ -1,6 +1,6 @@
 [project]
 name = "quietfail-sh"
-version = "0.2.6"
+version = "0.2.7"
 description = "Encuentra scripts, unidades systemd, crontabs y workflows de CI que registran un error pero igualmente terminan en éxito (exit 0)."
 readme = "README.md"
 license = "MIT"
