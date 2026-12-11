@@ -7,6 +7,8 @@ release en GitHub; desde la 0.2.5, también su paquete en PyPI. Las versiones an
 
 ## [Sin publicar]
 
+## [0.2.6] — 2026-12-11
+
 ### Corregido
 - Bash: los scripts con una variable en el desplazamiento o la longitud de una subcadena
   (`${s:$i:1}`, `${@:$n}`, `${s: -$i}`) ya se analizan enteros; antes se marcaban como «análisis
@@ -81,7 +83,8 @@ release en GitHub; desde la 0.2.5, también su paquete en PyPI. Las versiones an
   Actions que registran un error pero terminan con éxito. Análisis estático, sin historial de
   ejecuciones ni servicios externos.
 
-[Sin publicar]: https://github.com/jl-segurayuste/quietfail/compare/v0.2.5...HEAD
+[Sin publicar]: https://github.com/jl-segurayuste/quietfail/compare/v0.2.6...HEAD
+[0.2.6]: https://github.com/jl-segurayuste/quietfail/releases/tag/v0.2.6
 [0.2.5]: https://github.com/jl-segurayuste/quietfail/releases/tag/v0.2.5
 [0.2.4]: https://github.com/jl-segurayuste/quietfail/releases/tag/v0.2.4
 [0.2.3]: https://github.com/jl-segurayuste/quietfail/releases/tag/v0.2.3
