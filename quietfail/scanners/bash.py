@@ -30,6 +30,26 @@ from ..finding import Finding, Unparseable
 from ..keywords import DEFAULT_KEYWORDS, LOG_COMMANDS, build_keyword_regex, message_looks_like_error
 
 _PARSER = Parser(Language(tree_sitter_bash.language()))
+
+# tree-sitter-bash (hasta 0.25.1, la última) no entiende una variable con `$` en el desplazamiento
+# o la longitud de `${var:desplazamiento:longitud}` (`${s:$i:1}`, `${@:$n}`, `${s: -$i}`) y marca
+# el resto del script como erróneo. Ahí bash evalúa aritmética, así que `$i` e `i` son lo mismo:
+# se quita el `$` antes de analizar. Lo de `:-`, `:=`, `:+` y `:?` (valores por defecto) no se toca.
+_SUBSTRING = re.compile(r"(\$\{(?:[A-Za-z_]\w*(?:\[[^\]{}]*\])?|[@*]):)([^-=+?{}][^{}]*|)\}")
+_ARITH_VAR = re.compile(r"\$([A-Za-z_]\w*)")
+_NEGATIVE_OFFSET = re.compile(r"^(\s+)(-[^:]*)")
+
+
+def _normalize(source: str) -> str:
+    """Reescribe las expansiones de subcadena que el parser no entiende; no cambia los saltos de línea."""
+
+    def fix(match: re.Match[str]) -> str:
+        inner = _ARITH_VAR.sub(r"\1", match.group(2))
+        # `${s: -i}` tampoco lo entiende, pero sí `${s: (-i)}`, que en bash es equivalente
+        inner = _NEGATIVE_OFFSET.sub(r"\1(\2)", inner)
+        return match.group(1) + inner + "}"
+
+    return _SUBSTRING.sub(fix, source)
 # Hijos de un bloque que no son sentencias: palabras reservadas, separadores y comentarios
 _NOT_STATEMENTS = {"comment"}
 
@@ -209,7 +229,7 @@ def _first_error(node: Node) -> Node | None:
 def scan_file(path: Path, keywords: tuple[str, ...] = DEFAULT_KEYWORDS) -> list[Finding]:
     source = path.read_text(errors="replace")
     pattern = build_keyword_regex(keywords)
-    tree = _PARSER.parse(source.encode("utf-8"))
+    tree = _PARSER.parse(_normalize(source).encode("utf-8"))
     findings = _scan_block(_statements(tree.root_node.children), source, str(path), pattern)
     if tree.root_node.has_error:
         error = _first_error(tree.root_node)

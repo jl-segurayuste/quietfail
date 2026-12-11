@@ -7,6 +7,13 @@ release en GitHub; desde la 0.2.5, también su paquete en PyPI. Las versiones an
 
 ## [Sin publicar]
 
+### Corregido
+- Bash: los scripts con una variable en el desplazamiento o la longitud de una subcadena
+  (`${s:$i:1}`, `${@:$n}`, `${s: -$i}`) ya se analizan enteros; antes se marcaban como «análisis
+  parcial» y lo que venía detrás de esa línea no se revisaba. El fallo es de tree-sitter-bash
+  (incluida su última versión, 0.25.1): quietfail reescribe esas expresiones a una forma
+  equivalente antes de analizarlas.
+
 ### Interno
 - CI: comprobación de tipos con mypy y cobertura mínima en todos los jobs de tests.
 

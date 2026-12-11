@@ -114,3 +114,20 @@ def test_pipeline_followed_by_exit_is_fine(tmp_path):
     script = tmp_path / "s.sh"
     script.write_text('#!/bin/bash\necho "ERROR: x" | tee -a log\nexit 1\n')
     assert scan_file(script) == []
+
+
+@pytest.mark.parametrize("expansion", [
+    '"${s:$i:1}"', '"${s:$i:$n}"', '"${a[@]:$i:2}"', '"${@:$i}"', '"${s: -$i}"', '"${s: -$i:2}"',
+])
+def test_subcadena_con_variable_no_rompe_el_analisis(tmp_path, expansion):
+    """tree-sitter-bash no entiende `$var` en el desplazamiento de `${var:…}`; antes daba «análisis parcial»."""
+    path = tmp_path / "spinner.sh"
+    path.write_text(f'#!/bin/bash\necho {expansion}\nif true; then\n  echo "ERROR: z"\nfi\n')
+    findings = scan_file(path, keywords=("ERROR",))
+    assert [f.line for f in findings] == [4]
+
+
+@pytest.mark.parametrize("expansion", ['"${x:-$y}"', '"${x:=$y}"', '"${x:+$y}"', '"${x:?$y}"'])
+def test_valores_por_defecto_se_quedan_igual(expansion):
+    from quietfail.scanners.bash import _normalize
+    assert _normalize(f"echo {expansion}") == f"echo {expansion}"
