@@ -7,6 +7,15 @@ release en GitHub; desde la 0.2.5, también su paquete en PyPI. Las versiones an
 
 ## [Sin publicar]
 
+### Cambiado
+- Bash: menos falsos positivos, sin dejar de ver los fallos reales. Ya no se marca un error
+  que se apunta en una variable de estado para salir con error al final
+  (`FAILED=$((FAILED+1))`, `STATUS=1`, `((errors++))`), un `case` seguido de un
+  `exit`/`return` común a todas sus ramas, las ramas que solo traducen un valor
+  (`2) echo "CRITICAL";;`), las funciones de log que reenvían sus argumentos
+  (`error() { echo "[ERROR] $*"; }`), los mensajes con nivel `DEBUG`/`INFO`/`WARNING` ni el
+  manejador de `trap … ERR`. En 866 scripts reales desaparecen 35 avisos, todos falsos.
+
 ## [0.2.6] — 2026-12-11
 
 ### Corregido

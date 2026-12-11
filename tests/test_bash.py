@@ -131,3 +131,82 @@ def test_subcadena_con_variable_no_rompe_el_analisis(tmp_path, expansion):
 def test_valores_por_defecto_se_quedan_igual(expansion):
     from quietfail.scanners.bash import _normalize
     assert _normalize(f"echo {expansion}") == f"echo {expansion}"
+
+
+@pytest.mark.parametrize(
+    "record",
+    ["FAILED=$((FAILED + 1))", "STATUS=1", "((errors++))", "let err+=1", "local rc=2", "failed=true",
+     "error_count=$((error_count + 1))"],
+)
+def test_fallo_apuntado_en_una_variable_no_es_silencioso(tmp_path, record):
+    """Apuntar el fallo para salir con error al final (`FAILED=$((FAILED+1))`) no lo silencia."""
+    path = tmp_path / "copia.sh"
+    path.write_text(f'#!/bin/bash\nf() {{\n  if ! cp a b; then\n    echo "ERROR copiando"\n    {record}\n  fi\n}}\n')
+    assert scan_file(path) == []
+
+
+@pytest.mark.parametrize("record", ["STATUS=0", "failed=false", "total=$((total + 1))", "((count++))"])
+def test_variable_que_no_apunta_un_fallo_no_cuenta(tmp_path, record):
+    path = tmp_path / "copia.sh"
+    path.write_text(f'#!/bin/bash\nif ! cp a b; then\n  echo "ERROR copiando"\n  {record}\nfi\n')
+    assert [f.line for f in scan_file(path)] == [3]
+
+
+def test_niveles_de_log_que_no_son_error(tmp_path):
+    path = tmp_path / "log.sh"
+    path.write_text(
+        "#!/bin/bash\n"
+        'cmd || log WARNING "Error con el fichero"\n'          # aviso a propósito
+        'cmd || log DEBUG "curl error: $(<err.log)"\n'
+        'cmd || log ERROR "fallo de verdad"\n'                 # este sí
+    )
+    assert [f.line for f in scan_file(path)] == [4]
+
+
+def test_funcion_de_log_que_reenvia_sus_argumentos(tmp_path):
+    """`error() { echo "[ERROR] $*"; }` solo da formato: decide quien la llama."""
+    path = tmp_path / "log.sh"
+    path.write_text(
+        "#!/bin/bash\n"
+        'error() { echo -e "[ERROR] $*" >&2; }\n'
+        'fatal() { echo "FATAL: no se encontró $1"; }\n'
+        'comprobar() { echo "ERROR: falta la configuración"; }\n'   # mensaje propio: sí cuenta
+        'echo "ERROR: $*"\n'                                         # fuera de una función: sí cuenta
+    )
+    assert [f.line for f in scan_file(path)] == [4, 5]
+
+
+def test_manejador_de_trap_err_no_se_marca_pero_el_de_exit_si(tmp_path):
+    path = tmp_path / "trap.sh"
+    path.write_text(
+        "#!/bin/bash\n"
+        "trap 'en_error $LINENO' ERR\n"
+        "trap reanudar EXIT\n"
+        'en_error() { echo "ERROR en la línea $1 ($(date))" >> log; }\n'
+        'reanudar() { virsh resume vm || echo "ERROR reanudando vm"; }\n'
+    )
+    assert [f.line for f in scan_file(path)] == [5]
+
+
+def test_case_seguido_de_exit_y_tablas_de_valores(tmp_path):
+    path = tmp_path / "nagios.sh"
+    path.write_text(
+        "#!/bin/bash\n"
+        "formatear() {\n"
+        '  case "$1" in\n'
+        '    0) echo "OK: $2" ;;\n'
+        '    2) echo "CRITICAL: $2" ;;\n'                      # el exit de después lo propaga
+        "  esac\n"
+        '  exit "$1"\n'
+        "}\n"
+        "a_texto() {\n"
+        '  case "$1" in\n'
+        '    0) echo "OK" ;;\n'
+        '    2) echo "CRITICAL" ;;\n'                          # traduce un valor, no informa de un fallo
+        "  esac\n"
+        "}\n"
+        'case "$x" in\n'
+        '  *) echo "ERROR: opción desconocida" ;;\n'           # sin exit después: sí cuenta
+        "esac\n"
+    )
+    assert [f.line for f in scan_file(path)] == [16]

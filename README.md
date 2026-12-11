@@ -53,7 +53,7 @@ Sale con código 1 si encuentra algo (útil como paso de CI), 0 si está limpio.
 
 | Formato | Patrón |
 |---|---|
-| Scripts bash/sh | Una rama `if`/`elif`/`else` o de `case`, un bucle, el cuerpo de una función o un grupo `{ …; }`/subshell (como en `cmd \|\| { echo ERROR; }`) registra un mensaje de error (`echo`/`printf`/`logger`, ERROR/CRITICAL/FATAL/FAIL por defecto, sin contar variables ni opciones como `--critical`) y ese mismo bloque no contiene después ningún `exit`/`return` con código != 0 |
+| Scripts bash/sh | Una rama `if`/`elif`/`else` o de `case`, un bucle, el cuerpo de una función o un grupo `{ …; }`/subshell (como en `cmd \|\| { echo ERROR; }`) registra un mensaje de error (`echo`/`printf`/`logger`, ERROR/CRITICAL/FATAL/FAIL por defecto, sin contar variables ni opciones como `--critical`) y ese mismo bloque no contiene después ningún `exit`/`return` con código != 0 ni apunta el fallo en una variable de estado (`FAILED=$((FAILED+1))`, `STATUS=1`, `((errors++))`) para salir con error más tarde |
 | Unidades systemd (`.service`) | `ExecStart=-…` (el prefijo `-` ignora el código de salida) y `\|\| true` / `\|\| :` / `\|\| exit 0` al final, también dentro de `sh -c '…'` — el comando real puede fallar, systemd siempre lo ve como éxito. Las unidades de la distribución (`/usr/lib/systemd/system`) usan `ExecStart=-` a propósito (gettys…): analiza las tuyas, `/etc/systemd/system` |
 | Crontabs | Una entrada silencia stdout y stderr por completo (`>/dev/null 2>&1`) sin ningún heartbeat/ping posterior — si falla, nadie se entera nunca |
 | Workflows de GitHub Actions | Un step con `continue-on-error: true` cuyo `steps.<id>.outcome` nunca se comprueba después, o un `run:` con una línea que termina en `\|\| true`, `\|\| :`, `\|\| exit 0` o `; true` |
@@ -67,11 +67,25 @@ control completo — el mismo criterio que llevó a acotar
 
 - Solo mira el bloque *inmediato* que contiene el mensaje de error (la
   rama del if, el cuerpo del bucle/función). No sigue la propagación a
-  bloques exteriores ni evalúa el contenido de variables.
+  bloques exteriores (salvo un `exit` posterior a un `case`) ni evalúa
+  el contenido de variables.
 - No sabe qué imprime `echo "$mensaje_dinamico"` — solo texto literal.
 - Un `exit`/`return` con argumento dinámico (`exit $?`, `exit "$status"`)
   se asume "puede propagar el fallo" (beneficio de la duda) para no
   generar falsos positivos.
+- Tampoco cuenta como fallo silencioso (son formas normales de manejar
+  errores en bash):
+  - apuntar el fallo en una variable cuyo nombre lo indica (`fail…`,
+    `…error…`, `err`, `status`, `rc`, `ret`, `exit_code`) con un valor
+    distinto de `0`/`false`, para decidir el código de salida al final;
+  - un `case` seguido de un `exit`/`return` que vale para todas sus ramas,
+    y las ramas que solo traducen un valor (`2) echo "CRITICAL";;`);
+  - funciones de log que reenvían sus argumentos
+    (`error() { echo "[ERROR] $*" >&2; }`): decide quien las llama;
+  - mensajes con nivel `DEBUG`, `INFO`, `NOTICE` o `WARN(ING)`
+    (`log WARNING "Error con …"`);
+  - el manejador de `trap … ERR`, que solo responde a un fallo que ya
+    ocurrió. Los de `EXIT` sí se revisan: suelen hacer trabajo real.
 
 Menos casos detectados, pero los que reporta son reales.
 
