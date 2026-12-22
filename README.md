@@ -5,6 +5,8 @@
 [![Python 3.11–3.15](https://img.shields.io/badge/python-3.11%20%E2%80%93%203.15-blue.svg)](https://github.com/jl-segurayuste/quietfail/blob/main/pyproject.toml)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green.svg)](https://github.com/jl-segurayuste/quietfail/blob/main/LICENSE)
 
+**Español** · [English](https://github.com/jl-segurayuste/quietfail/blob/main/README.en.md)
+
 Encuentra scripts, unidades systemd, crontabs y workflows de GitHub Actions
 que **registran un error pero terminan en éxito de todas formas**.
 
