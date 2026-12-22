@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from dataclasses import asdict
 from pathlib import Path
 
 from . import __version__
 from .finding import Finding, Unparseable
 from .keywords import DEFAULT_KEYWORDS
 from .scanners import bash, cron, github_actions, systemd
+from .terminal import printable
 
 _SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", ".tox", "dist", "build"}
 
@@ -17,7 +20,7 @@ def _iter_files(root: Path):
         yield root
         return
     for path in root.rglob("*"):
-        if path.is_dir():
+        if not path.is_file():      # carpetas, y tuberías o sockets: abrirlos se quedaba esperando
             continue
         # Solo cuentan las carpetas por debajo de la raíz analizada: con la ruta absoluta, un proyecto
         # dentro de una carpeta llamada «build» o «venv» se saltaba entero («sin hallazgos»).
@@ -42,6 +45,8 @@ def _scan_path(root: Path, keywords: tuple[str, ...]) -> tuple[list[Finding], li
         except Unparseable as e:
             findings.extend(e.findings)
             skipped.append((path, str(e)))
+        except RecursionError:
+            skipped.append((path, "demasiados niveles de anidamiento"))
         except (OSError, UnicodeDecodeError) as e:
             # Un fichero que no se puede leer es un hueco del análisis: se avisa, no se calla
             skipped.append((path, f"no se puede leer: {e.strerror if isinstance(e, OSError) else e}"))
@@ -64,6 +69,7 @@ def build_parser() -> argparse.ArgumentParser:
         dest="keywords",
         help=f"Palabra clave de error adicional (repetible). Por defecto: {', '.join(DEFAULT_KEYWORDS)}",
     )
+    parser.add_argument("--json", action="store_true", help="Resultado en JSON, para otras herramientas")
     parser.add_argument("--quiet", action="store_true", help="Solo imprime si hay hallazgos")
     return parser
 
@@ -72,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    keywords = DEFAULT_KEYWORDS
+    keywords: tuple[str, ...] = DEFAULT_KEYWORDS
     if args.keywords:
         keywords = tuple(keywords) + tuple(k.upper() for k in args.keywords)
 
@@ -80,10 +86,20 @@ def main(argv: list[str] | None = None) -> int:
     if not root.exists():
         print(f"quietfail: no existe la ruta '{root}'", file=sys.stderr)
         return 2
+    if not root.is_dir() and not root.is_file():
+        print(f"quietfail: '{root}' no es un fichero ni una carpeta", file=sys.stderr)
+        return 2
 
     findings, skipped = _scan_path(root, keywords)
     for path, reason in skipped:          # siempre, también con --quiet: es un hueco del análisis
-        print(f"quietfail: no se pudo analizar {path}: {reason}", file=sys.stderr)
+        print(printable(f"quietfail: no se pudo analizar {path}: {reason}"), file=sys.stderr)
+
+    if args.json:
+        print(json.dumps({
+            "findings": [asdict(f) for f in sorted(findings, key=lambda f: (f.path, f.line))],
+            "skipped": [{"path": str(path), "reason": reason} for path, reason in skipped],
+        }, ensure_ascii=False, indent=2))
+        return 1 if findings else 0
 
     if not findings:
         if not args.quiet:

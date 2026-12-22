@@ -45,6 +45,7 @@ el comando sigue siendo `quietfail`.
 quietfail .                     # analiza el directorio actual
 quietfail scripts/backup.sh     # o un fichero suelto
 quietfail --keyword AVISO .     # añade una palabra clave de error propia
+quietfail --json .              # resultado para otras herramientas
 ```
 
 Sale con código 1 si encuentra algo (útil como paso de CI), 0 si está limpio.

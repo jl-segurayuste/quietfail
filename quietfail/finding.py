@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .terminal import printable
+
 
 @dataclass(frozen=True)
 class Finding:
@@ -16,7 +18,8 @@ class Finding:
     snippet: str
 
     def format(self) -> str:
-        return f"{self.path}:{self.line}: [{self.scanner}] {self.message}\n    {self.snippet}"
+        return (f"{printable(self.path)}:{self.line}: [{self.scanner}] {printable(self.message)}\n"
+                f"    {printable(self.snippet)}")
 
 
 class Unparseable(Exception):

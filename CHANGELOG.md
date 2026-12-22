@@ -7,6 +7,15 @@ release en GitHub; desde la 0.2.5, también su paquete en PyPI. Las versiones an
 
 ## [Sin publicar]
 
+### Seguridad
+- Una tubería (FIFO) dentro de la carpeta dejaba el análisis esperando para siempre, y un script con
+  miles de niveles de anidamiento lo paraba entero. Ahora se saltan y se avisa.
+- Los nombres y textos de ficheros ajenos se escapan al mostrarlos: podían llevar secuencias que
+  borran líneas de la terminal y esconder un hallazgo.
+
+### Añadido
+- `--json`: hallazgos y ficheros que no se pudieron analizar, para otras herramientas.
+
 ## [0.2.7] — 2026-12-11
 
 ### Cambiado

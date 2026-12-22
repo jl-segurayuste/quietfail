@@ -65,3 +65,28 @@ def test_fichero_ilegible_se_avisa(tmp_path):
         assert skipped and "no se puede leer" in skipped[0][1]
     finally:
         f.chmod(0o644)
+
+
+def test_json(tmp_path, capsys):
+    import json
+
+    from quietfail.cli import main
+
+    (tmp_path / "a.sh").write_text("#!/bin/bash\nif ! x; then\n  echo ERROR\nfi\n")
+    assert main([str(tmp_path), "--json"]) == 1
+    data = json.loads(capsys.readouterr().out)
+    assert data["findings"][0]["line"] == 3 and data["skipped"] == []
+
+
+def test_tuberias_y_anidamiento_extremo_no_lo_paran(tmp_path, capsys):
+    import os
+
+    from quietfail.cli import main
+
+    os.mkfifo(tmp_path / "tubo")
+    (tmp_path / "x.sh").write_text("#!/bin/bash\n" + "if true; then\n" * 3000 + "echo ERROR\n" + "fi\n" * 3000)
+    (tmp_path / "y.sh").write_text("#!/bin/bash\nif ! x; then\n  echo ERROR\nfi\n")
+    assert main([str(tmp_path)]) == 1
+    out = capsys.readouterr()
+    assert "y.sh:3" in out.out and "x.sh" in out.err
+    assert main([str(tmp_path / "tubo")]) == 2
